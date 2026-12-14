@@ -6,7 +6,7 @@
 var Store = (function () {
 
   /* sürüm: her güncellemede index.html'deki ?v= ve version.json ile birlikte artırın — sağ üstte görünür */
-  const VERSION = '20', VERSION_DATE = '2 Kas 2026';
+  const VERSION = '21', VERSION_DATE = '14 Ara 2026';
   const LS_DATA = 'ajanda_data_v3';
   const LS_CFG = 'ajanda_cfg_v1';
   const OLD_KEYS = ['ajanda_2026_v1', 'ajanda_2027_v1', 'ajanda_2028_v1'];
@@ -177,7 +177,8 @@ var Store = (function () {
     if (!D.deleted || typeof D.deleted !== 'object') D.deleted = {};
     if (!D.countdown || typeof D.countdown !== 'object') D.countdown = { v: '', mt: 0 };
     if (!Array.isArray(D.watch)) D.watch = [];
-    D.watch = D.watch.filter(w => w && w.id).map(w => Object.assign({ title: '', note: '', plat: '', done: false, mt: 1, at: w.mt || 1 }, w));
+    /* kind: film/dizi/standup/diger · score: 0–5 ne kadar eminim · src: neden (nereden duydum) */
+    D.watch = D.watch.filter(w => w && w.id).map(w => Object.assign({ title: '', note: '', plat: '', kind: '', score: 0, src: '', done: false, mt: 1, at: w.mt || 1 }, w));
     D.events = D.events.map(e => Object.assign({ time: '', note: '', amtType: 'none', amt: 0, done: false, mt: 1 }, e));
     if (D.cv !== CAT_VERSION) migrateCats(D);
     /* varsayılan kategoriler eksikse tamamla (silinmemişse) */
@@ -408,7 +409,8 @@ var Store = (function () {
   /* ---------- izlenecekler ---------- */
   function addWatch(w) {
     const t = now();
-    const it = { id: uid('w'), title: (w.title || '').trim(), note: (w.note || '').trim(), plat: w.plat || '', done: false, at: t, mt: t };
+    const it = { id: uid('w'), title: (w.title || '').trim(), note: (w.note || '').trim(), plat: w.plat || '',
+      kind: w.kind || '', score: Number(w.score) || 0, src: w.src || '', done: false, at: t, mt: t };
     D.watch.push(it); commit(); return it;
   }
   function updateWatch(id, patch) { D.watch = D.watch.map(w => w.id === id ? Object.assign({}, w, patch, { mt: now() }) : w); commit(); }
