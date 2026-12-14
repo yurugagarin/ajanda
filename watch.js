@@ -56,6 +56,13 @@ var WatchView = (function () {
 body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{background:${S.rgba(t.bg2, .9)};color:#fff}`;
   }
   paintEntry();
+  /* tür, güven puanı ve "neden" seçenekleri */
+  const KINDS = [{ id: 'film', name: 'Film' }, { id: 'dizi', name: 'Dizi' }, { id: 'standup', name: 'Stand-up' }, { id: 'diger', name: 'Diğer' }];
+  const KMAP = {}; KINDS.forEach(k => KMAP[k.id] = k);
+  const SCORES = ['', 'Bir bakarım', 'Olabilir', 'Güzel görünüyor', 'Çok eminim', 'Kesin efsane'];
+  const SRCS = [{ id: 'oneri', name: 'Önerildi' }, { id: 'basladim', name: 'Başladım, beğendim' }, { id: 'izledim', name: 'Daha önce izledim' }, { id: 'fragman', name: 'Fragman / yorumlar' }];
+  const SMAP = {}; SRCS.forEach(x => SMAP[x.id] = x);
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/></svg>';
   const PMAP = {}; PLATS.forEach(p => PMAP[p.id] = p);
   const plat = id => PMAP[id] || { id: '', name: 'Platform yok', color: 'rgba(255,255,255,.25)', ink: '#fff', tile: '' };
 
@@ -94,6 +101,31 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
   font-size:13.5px;font-weight:700;background:rgba(255,255,255,.06);border:1.5px solid var(--wl-line);color:var(--wl-ink);transition:transform .12s,background .15s}
 .wl-plat:active{transform:scale(.96)}
 .wl-plat.on{border-color:transparent}
+.wl-kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wl-kind{min-height:42px;padding:8px 4px;border-radius:13px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.06);border:1.5px solid var(--wl-line);color:var(--wl-ink);transition:transform .12s}
+.wl-kind:active{transform:scale(.96)}
+.wl-kind.on{background:var(--wl-ink);color:var(--wl-bg);border-color:transparent}
+.wl-stars{display:flex;align-items:center;gap:2px}
+.wl-star{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.2);transition:transform .12s,color .15s}
+.wl-star svg{width:31px;height:31px}
+.wl-star.on{color:var(--wl-acc)}
+.wl-star:active{transform:scale(.85)}
+.wl-score-t{margin-left:8px;font-size:13.5px;font-weight:800;color:var(--wl-ink)}
+.wl-score-t.empty{color:var(--wl-dim);font-weight:600}
+.wl-srcs{display:flex;flex-wrap:wrap;gap:7px}
+.wl-src{padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--wl-line);color:var(--wl-mut)}
+.wl-src.on{background:var(--wl-acc);color:var(--wl-grad-ink);border-color:transparent}
+.wl-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--wl-mut)}
+.wl-mstars{display:inline-flex;gap:1px;color:var(--wl-acc)}
+.wl-mstars svg{width:13px;height:13px}
+.wl-mstars i{color:rgba(255,255,255,.18);display:inline-flex}
+.wl-badge{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.09);color:var(--wl-ink)}
+.wl-why{color:var(--wl-acc)}
+.wl-lh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px}
+.wl-lh b{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--wl-dim)}
+.wl-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--wl-card);border:1px solid var(--wl-line)}
+.wl-seg button{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;color:var(--wl-mut)}
+.wl-seg button.on{background:var(--wl-ink);color:var(--wl-bg)}
 .wl-save{margin-top:14px;width:100%;padding:15px;border-radius:16px;background:var(--wl-grad);color:var(--wl-grad-ink);font-size:15.5px;font-weight:800;letter-spacing:-.01em;
   box-shadow:0 10px 26px var(--wl-glow)}
 .wl-save:active{transform:scale(.985)}
@@ -101,7 +133,7 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
 .wl-row2 button{flex:1;padding:12px;border-radius:14px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.08);color:var(--wl-mut)}
 .wl-row2 .del{color:#fff;background:var(--wl-del)}
 
-.wl-filt{display:flex;gap:7px;overflow-x:auto;margin:22px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+.wl-filt{display:flex;gap:7px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px;scrollbar-width:none}
 .wl-filt::-webkit-scrollbar{display:none}
 .wl-chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;
   background:var(--wl-card);border:1px solid var(--wl-line);color:var(--wl-mut)}
@@ -164,7 +196,7 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
   const logo = p => `<span class="lg" style="background:${p.tile || 'rgba(255,255,255,.18)'}">${LOGO[p.id] || ''}</span>`;
 
   let root = null, isOpen = false, pushed = false, lastPop = 0;
-  const st = { edit: null, plat: '', filter: '', showDone: false };
+  const st = { edit: null, plat: '', kind: '', score: 0, src: '', filter: '', kfilter: '', sort: 'yeni', showDone: false };
 
   function esc(s) { return S.esc(s); }
   function items() { return (S.data.watch || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0)); }
@@ -176,7 +208,7 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
       const s = document.createElement('style'); s.id = 'watch-css'; s.textContent = CSS; document.head.appendChild(s);
     }
     isOpen = true;
-    st.edit = null; st.plat = ''; st.showDone = false;
+    st.edit = null; st.plat = ''; st.kind = ''; st.score = 0; st.src = ''; st.showDone = false;
     root = document.createElement('div'); root.className = 'wl';
     root.setAttribute('style', themeVars(T()));
     root.innerHTML = '<div class="wl-page in" id="wlPage"></div>';
@@ -220,11 +252,19 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
       <div class="wl-form">
         <input class="wl-in" id="wlTitle" placeholder="Ne izleyeceksin?" autocomplete="off" enterkeyhint="next" value="${ed ? S.escAttr(ed.title) : ''}">
         <input class="wl-in note" id="wlNote" placeholder="Not — kim önerdi, hangi sezon…" autocomplete="off" enterkeyhint="done" value="${ed ? S.escAttr(ed.note) : ''}">
+        <div class="wl-lab">Ne bu?</div>
+        <div class="wl-kinds" id="wlKinds">${KINDS.map(k => `<button class="wl-kind${st.kind === k.id ? ' on' : ''}" data-k="${k.id}">${k.name}</button>`).join('')}</div>
+        <div class="wl-lab">Güzel olduğundan ne kadar eminsin?</div>
+        <div class="wl-stars" id="wlStars"></div>
+        <div class="wl-lab">Neden?</div>
+        <div class="wl-srcs" id="wlSrcs">${SRCS.map(x => `<button class="wl-src${st.src === x.id ? ' on' : ''}" data-s="${x.id}">${x.name}</button>`).join('')}</div>
         <div class="wl-lab">Nereden izleyeceksin?</div>
         <div class="wl-plats" id="wlPlats">${PLATS.map(p => platBtn(p)).join('')}</div>
         <button class="wl-save" id="wlSave">${ed ? 'Güncelle' : 'Listeye ekle'}</button>
         ${ed ? '<div class="wl-row2"><button id="wlCancel">Vazgeç</button><button class="del" id="wlDel">Sil</button></div>' : ''}
       </div>
+      <div class="wl-lh" id="wlLh"><b>Liste</b><div class="wl-seg"><button data-o="yeni">Yeni eklenen</button><button data-o="emin">En emin</button></div></div>
+      <div class="wl-filt" id="wlKFilt"></div>
       <div class="wl-filt" id="wlFilt"></div>
       <div class="wl-list" id="wlList"></div>
       <div id="wlDoneBox"></div>`;
@@ -233,13 +273,31 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
       st.plat = st.plat === b.dataset.p ? '' : b.dataset.p;
       page.querySelectorAll('.wl-plat').forEach(x => paintPlat(x, x.dataset.p === st.plat));
     });
+    page.querySelectorAll('.wl-kind').forEach(b => b.onclick = () => {
+      st.kind = st.kind === b.dataset.k ? '' : b.dataset.k;
+      page.querySelectorAll('.wl-kind').forEach(x => x.classList.toggle('on', x.dataset.k === st.kind));
+    });
+    page.querySelectorAll('.wl-src').forEach(b => b.onclick = () => {
+      st.src = st.src === b.dataset.s ? '' : b.dataset.s;
+      page.querySelectorAll('.wl-src').forEach(x => x.classList.toggle('on', x.dataset.s === st.src));
+    });
+    drawStars();
+    page.querySelectorAll('.wl-seg button').forEach(b => b.onclick = () => { st.sort = b.dataset.o; drawList(); });
     page.querySelector('#wlSave').onclick = save;
     page.querySelector('#wlTitle').onkeydown = e => { if (e.key === 'Enter') page.querySelector('#wlNote').focus(); };
     page.querySelector('#wlNote').onkeydown = e => { if (e.key === 'Enter') save(); };
-    const c = page.querySelector('#wlCancel'); if (c) c.onclick = () => { st.edit = null; st.plat = ''; draw(); };
+    const c = page.querySelector('#wlCancel'); if (c) c.onclick = () => { resetForm(); draw(); };
     const d = page.querySelector('#wlDel'); if (d) d.onclick = () => remove(st.edit);
     drawList();
   }
+  /* 1–5 yıldız: aynı yıldıza yeniden dokununca puan silinir */
+  function drawStars() {
+    const box = root.querySelector('#wlStars'); if (!box) return;
+    box.innerHTML = [1, 2, 3, 4, 5].map(i => `<button class="wl-star${i <= st.score ? ' on' : ''}" data-v="${i}" aria-label="${i} — ${SCORES[i]}">${STAR}</button>`).join('') +
+      `<span class="wl-score-t${st.score ? '' : ' empty'}">${st.score ? SCORES[st.score] : 'Puan yok'}</span>`;
+    box.querySelectorAll('.wl-star').forEach(b => b.onclick = () => { const v = +b.dataset.v; st.score = st.score === v ? 0 : v; drawStars(); });
+  }
+  function resetForm() { st.edit = null; st.plat = ''; st.kind = ''; st.score = 0; st.src = ''; }
   function platBtn(p) {
     return `<button class="wl-plat" data-p="${p.id}" style="${platStyle(p, p.id === st.plat)}">${logo(p)}${esc(p.name)}</button>`;
   }
@@ -255,15 +313,31 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
   function drawList() {
     if (!root) return;
     const page = root.querySelector('#wlPage'); if (!page) return;
-    const all = items(), todo = all.filter(w => !w.done), done = all.filter(w => w.done);
-    page.querySelector('#wlCnt').textContent = todo.length + ' izlenecek' + (done.length ? ' · ' + done.length + ' izlendi' : '');
+    let all = items();
+    /* sıralama: yeni eklenen ya da en emin olan önce (eşitse yeni önce) */
+    if (st.sort === 'emin') all = all.slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.at || 0) - (a.at || 0));
+    page.querySelectorAll('.wl-seg button').forEach(b => b.classList.toggle('on', b.dataset.o === st.sort));
+    const todoAll = all.filter(w => !w.done), done = all.filter(w => w.done);
+    /* tür süzgeci: yalnızca listede olan türler */
+    const kc = {}; todoAll.forEach(w => kc[w.kind || ''] = (kc[w.kind || ''] || 0) + 1);
+    const kshown = KINDS.filter(k => kc[k.id]);
+    if (st.kfilter && !kc[st.kfilter]) st.kfilter = '';
+    const kf = page.querySelector('#wlKFilt');
+    kf.innerHTML = kshown.length ? `<button class="wl-chip${st.kfilter ? '' : ' on'}" data-f="">Hepsi <b>${todoAll.length}</b></button>` +
+      kshown.map(k => `<button class="wl-chip${st.kfilter === k.id ? ' on' : ''}" data-f="${k.id}">${k.name} <b>${kc[k.id]}</b></button>`).join('') : '';
+    kf.style.display = kshown.length ? '' : 'none';
+    kf.querySelectorAll('.wl-chip').forEach(b => b.onclick = () => { st.kfilter = b.dataset.f; drawList(); });
+    page.querySelector('#wlLh').style.display = todoAll.length ? '' : 'none';
+    const todo = st.kfilter ? todoAll.filter(w => w.kind === st.kfilter) : todoAll;
+    page.querySelector('#wlCnt').textContent = todoAll.length + ' izlenecek' + (done.length ? ' · ' + done.length + ' izlendi' : '');
 
     /* platform süzgeci: yalnızca listede olan platformlar */
     const cnt = {}; todo.forEach(w => cnt[w.plat || ''] = (cnt[w.plat || ''] || 0) + 1);
     const shown = PLATS.filter(p => cnt[p.id]);
     if (st.filter && !cnt[st.filter]) st.filter = '';
     const filt = page.querySelector('#wlFilt');
-    filt.innerHTML = todo.length && shown.length ? `<button class="wl-chip${st.filter ? '' : ' on'}" data-f="">Tümü <b>${todo.length}</b></button>` +
+    filt.style.display = todo.length && shown.length ? '' : 'none';
+    filt.innerHTML = todo.length && shown.length ? `<button class="wl-chip${st.filter ? '' : ' on'}" data-f="">Tüm platformlar <b>${todo.length}</b></button>` +
       shown.map(p => `<button class="wl-chip${st.filter === p.id ? ' on' : ''}" data-f="${p.id}">${logo(p)}${esc(p.name)} <b>${cnt[p.id]}</b></button>`).join('') : '';
     filt.querySelectorAll('.wl-chip').forEach(b => b.onclick = () => { st.filter = b.dataset.f; drawList(); });
 
@@ -294,7 +368,7 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
     el.className = 'wl-item' + (w.done ? ' done' : '');
     el.innerHTML = `<div class="wl-tag" style="background:${w.plat ? p.tile : 'rgba(255,255,255,.1)'}">${LOGO[w.plat] || '<span style="font-size:18px;opacity:.6">▶</span>'}</div>
       <button class="wl-body"><div class="wl-t">${esc(w.title)}</div>${w.note ? `<div class="wl-n">${esc(w.note)}</div>` : ''}
-        <div class="wl-p">${esc(p.name)}</div></button>
+        <div class="wl-meta">${w.kind && KMAP[w.kind] ? `<span class="wl-badge">${KMAP[w.kind].name}</span>` : ''}<span>${esc(p.name)}</span>${w.score ? `<span class="wl-mstars" title="${SCORES[w.score]}">${[1, 2, 3, 4, 5].map(i => i <= w.score ? STAR : `<i>${STAR}</i>`).join('')}</span>` : ''}${w.src && SMAP[w.src] ? `<span class="wl-why">${SMAP[w.src].name}</span>` : ''}</div></button>
       <button class="wl-ok" aria-label="${w.done ? 'İzlenmedi yap' : 'İzledim'}">${ICON.check}</button>`;
     el.querySelector('.wl-ok').onclick = e => {
       e.stopPropagation();
@@ -302,7 +376,7 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
       toast(w.done ? 'Listeye geri alındı' : 'İzlendi ✓');
     };
     el.querySelector('.wl-body').onclick = () => {
-      st.edit = w.id; st.plat = w.plat || ''; draw();
+      st.edit = w.id; st.plat = w.plat || ''; st.kind = w.kind || ''; st.score = w.score || 0; st.src = w.src || ''; draw();
       root.querySelector('#wlPage').scrollTop = 0;
     };
     return swipeable(el, w);
@@ -350,14 +424,15 @@ body .mob .wbtn .pl,body .mob .wbtn b,body .d-watch span,body .d-watch b{backgro
     const title = page.querySelector('#wlTitle').value.trim();
     const note = page.querySelector('#wlNote').value.trim();
     if (!title) { page.querySelector('#wlTitle').focus(); toast('Önce ne izleyeceğini yaz'); return; }
-    if (st.edit) { S.updateWatch(st.edit, { title: title, note: note, plat: st.plat }); toast('Güncellendi'); }
-    else { S.addWatch({ title: title, note: note, plat: st.plat }); toast('Listeye eklendi'); }
-    st.edit = null; st.plat = ''; st.filter = '';
+    const f = { title: title, note: note, plat: st.plat, kind: st.kind, score: st.score, src: st.src };
+    if (st.edit) { S.updateWatch(st.edit, f); toast('Güncellendi'); }
+    else { S.addWatch(f); toast('Listeye eklendi'); }
+    resetForm(); st.filter = ''; st.kfilter = '';
     draw();
   }
   function remove(id) {
     const it = S.deleteWatch(id);
-    if (st.edit === id) { st.edit = null; st.plat = ''; }
+    if (st.edit === id) resetForm();
     draw();
     toast('Silindi', () => { S.restoreWatch(it); drawList(); });
   }
